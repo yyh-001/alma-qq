@@ -2,41 +2,38 @@
 
 [Alma](https://alma.now) 的 **QQ 官方机器人** 原生通道插件（基于 QQ Bot API v2 + Alma Channels API）。
 
-- **官方通道，不封号**：直连腾讯 QQ 开放平台官方 Bot API v2，无需 NapCat / OneBot / 挂机客户端。
-- **扫码一键绑定**：内置 QQ 开放平台官方扫码快捷绑定（`q.qq.com/lite` + AES-256-GCM 解密），免去手动建应用和抄密钥，同时支持手动填写 `AppID / ClientSecret`（加密存储于 Alma Secrets）。
-- **原生 Channels API 集成**：原生支持 `alma send`、`alma cron --deliver-to`、`/new` 重开会话、多 Bot 绑定、`Settings → Channels → Plugins` 白名单与 `This is me` 身份授权。
-- **双向全媒体 & 零 Python 依赖**：支持私聊 / 群聊 @ 的双向文字、图片、视频、文件与语音消息；语音基于纯 WASM `silk-wasm` 实现 SILK v3 ↔ WAV 编解码（收语音与发 WAV 零外部依赖；发送 MP3/OGG/M4A 时可选自动调用系统 `ffmpeg` 转码）。
-- **防超限与输入提示**：自动控制单聊/群聊被动回复分段数，私聊收到消息时自动发送「对方正在输入...」提示。
+- **一键安装，零依赖**：已预编译打包（`dist/main.mjs` + `dist/silk.wasm`），无需 `npm install` / `bun install` / Python。
+- **官方扫码一键绑定**：内置 QQ 开放平台官方扫码快捷绑定（`q.qq.com/lite` + AES-256-GCM 解密），不用自己去后台建应用抄密钥，不封号。
+- **原生 Channels API 集成**：支持 `alma send`、`alma cron --deliver-to`、`/new`、多 Bot 绑定、`Settings → Channels → Plugins` 白名单与 `This is me`。
+- **双向全媒体**：支持私聊 / 群聊 @ 的文字、图片、视频、文件与语音（纯 WASM `silk-wasm` 做 SILK v3 ↔ WAV 编解码；发 MP3/OGG/M4A 时可选自动调用系统 `ffmpeg`）。
 
-## 安装
+## 安装（1 步搞定）
 
-### 方式一：克隆到 Alma 插件目录（推荐）
+在 Alma 桌面端打开 **设置 → 插件 → 安装 → GitHub URL**，粘贴下面链接点安装即可：
 
-```bash
-git clone https://github.com/yyh-001/alma-qq.git ~/.config/alma/plugins/alma-qq
-cd ~/.config/alma/plugins/alma-qq
-bun install   # 或 npm install
+```text
+https://github.com/yyh-001/alma-qq
 ```
 
-重启或刷新 Alma 插件后，在「设置 → 插件」中启用 **QQ 官方机器人**。
+> 命令行 / 服务端（`alma-server`）用户也可以直接克隆后刷新插件，**无需安装依赖**：
+> ```bash
+> git clone https://github.com/yyh-001/alma-qq.git ~/.config/alma/plugins/alma-qq
+> ```
 
-## 快速上手（2 步完成）
+## 使用（2 步完成）
 
-### 1. 扫码一键绑定（或手动配置）
+### 1. 扫码一键绑定
 
-- 在 Alma 按 `Ctrl+K`（macOS 为 `Cmd+K`）搜索并运行 **`QQ：扫码一键绑定机器人`**，或点击聊天框右下角状态栏的 `QQ: 未配置`；
-- 用手机 QQ 扫描侧栏二维码并确认，插件会自动解密保存 `AppID` 与 `ClientSecret` 并连接 QQ 网关。
-- （可选）如果你已在 [QQ 开放平台](https://q.qq.com) 手动创建过机器人，可运行 **`QQ：手动设置 AppID / ClientSecret`** 填入。
+1. 启用插件后，按 `Ctrl+K`（macOS 为 `Cmd+K`）运行 **`QQ：扫码一键绑定机器人`**（或直接点聊天框右下角状态栏的 `QQ: 未配置`）；
+2. 用手机 QQ 扫描侧栏二维码并确认，插件会自动保存加密凭据并连上 QQ 网关。
+   - 如已有开放平台应用，也可运行 **`QQ：手动设置 AppID / ClientSecret`** 手动填写。
 
-### 2. 在 Alma 授权会话
+### 2. 授权你的 QQ 会话
 
-1. 在手机 QQ 给你的机器人随便发一条消息（例如 `你好`）；
-2. 打开 Alma 的 **设置 → 通道 → 插件 → QQ 官方机器人**；
-3. 找到刚出现的会话点 **允许**，私聊勾选 **`This is me`**（这样机器人才能使用你的记忆与工具）。
+1. 在手机 QQ 给机器人随便发一条消息（如 `你好`）；
+2. 打开 Alma 的 **设置 → 通道 → 插件 → QQ 官方机器人**，找到该会话点 **允许**，私聊勾选 **`This is me`**。
 
 ## CLI 与定时任务直推
-
-授权完成后，即可像原生微信/Telegram 通道一样在命令行和定时任务中直接推送：
 
 ```bash
 # 查看已授权的 QQ 通道地址
@@ -51,17 +48,12 @@ alma send voice --chat plugin:alma-qq:qq/<your_openid> ./hello.wav
 alma cron add "每日提醒" cron "0 9 * * *" --prompt "提醒我查看日程" --deliver-to plugin:alma-qq:qq/<your_openid>
 ```
 
-## 权限说明
-
-- `channels:register`：注册为 Alma 原生消息通道
-- `ui:webview` / `commands:register` / `statusbar` / `notifications`：提供扫码绑定面板、快捷命令与连接状态栏
-- `network:fetch`：连接 QQ 开放平台扫码绑定、OAuth2 鉴权与 Bot API v2
-- `process:spawn` / `filesystem:read` / `filesystem:write`：仅在发送非 WAV 音频（如 MP3/OGG）时调用系统 `ffmpeg` 做临时转码
-
-## 本地测试
+## 开发与构建
 
 ```bash
+npm install
 npm test
+npm run build
 ```
 
 ## License

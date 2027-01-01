@@ -25,6 +25,7 @@
     "@types/qrcode": "^1.5.5"
   },
   "scripts": {
-    "test": "node --test --experimental-strip-types test/core.test.ts"
+    "test": "node --test --experimental-strip-types test/core.test.ts",
+    "build": "bun build main.ts --target node --format esm --external electron --external zod --outfile dist/main.mjs && cp node_modules/silk-wasm/lib/silk.wasm dist/silk.wasm"
   }
 }

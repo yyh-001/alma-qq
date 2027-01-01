@@ -10,8 +10,14 @@
   "repository": "https://github.com/yyh-001/alma-qq",
   "homepage": "https://github.com/yyh-001/alma-qq",
   "license": "MIT",
-  "keywords": ["qq", "qqbot", "channel", "bot", "messaging"],
-  "main": "main.ts",
+  "keywords": [
+    "qq",
+    "qqbot",
+    "channel",
+    "bot",
+    "messaging"
+  ],
+  "main": "dist/main.mjs",
   "engines": {
     "alma": ">=0.4.3129"
   },
